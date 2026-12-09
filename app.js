@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 1, APP_DATE = '10 Des 2026';
+  const APP_VERSION = 2, APP_DATE = '10 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -36,7 +36,7 @@
     { id: 'slitherlink', name: 'Slitherlink', cat: 'Grid', icon: 'img/slitherlink.png', badge: 'Milikmu', path: '../slitherlink/', info: ext('slitherlink.v1', (d) => { const p = d.prog || {}; const n = Object.keys(p).length, s = Object.values(p).reduce((a, x) => a + (x.stars || 0), 0); return { n, text: `${n} level · ${s} ★` }; }) },
     { id: 'kenken', name: 'KenKen', cat: 'Grid', icon: 'img/kenken.png', badge: 'Milikmu', path: '../kenken/', info: ext('kenken-iiddon', (d) => { const n = (d.totals && d.totals.wins) || 0; return { n, text: `${n} kali menang` }; }) },
     { id: 'sokoban', name: 'Sokoban', cat: 'Gerak', icon: 'img/sokoban.png', badge: 'Milikmu', path: '../sokoban/', info: ext('sokoban-iiddon', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} level selesai` }; }) },
-    { id: 'masyu', name: 'Masyu', cat: 'Grid', icon: 'img/masyu.png', badge: 'Segera', soon: true },
+    { id: 'masyu', name: 'Masyu', cat: 'Grid', icon: 'img/masyu.png', badge: 'Milikmu', path: '../masyu/', info: ext('masyu.v1', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} puzzle selesai` }; }) },
     { id: 'mine', name: 'Mine Logic', cat: 'Grid', icon: 'img/mine.png', badge: 'Baru', native: true },
     { id: 'lightup', name: 'Light Up', cat: 'Grid', icon: 'img/lightup.png', badge: 'Baru', native: true },
     { id: 'lightsout', name: 'Lights Out', cat: 'Gerak', icon: 'img/lightsout.png', badge: 'Baru', native: true },
@@ -444,7 +444,7 @@
     const pv = previewTheme && previewTheme !== S.theme ? byId(previewTheme) : null;
     const bar = pv ? `<div class="thbar"><span class="t"><b>${pv.name} dipilih</b><span>Pratinjau tampil di layar. Belum dipakai sampai kamu konfirmasi.</span></span><button class="btn ghost" data-thcancel>Batal</button><button class="btn inv" data-thok>Pakai tema</button></div>` : '';
     return `<div class="scr"><div class="between" style="flex-wrap:wrap"><div><h1 class="h1">Tema</h1><p class="sub">Berlaku untuk 5 game baru & menu Arena · ${unlocked} dari 30 terbuka</p></div>${mode}</div>
-      <div class="chips">${chips}</div><div class="thgrid">${cards}</div><p class="muted" style="margin:0;font-size:13px">Mode Gelap memakai pasangan gelap dari tema terang. Game milikmu (Shikaku, Slitherlink, KenKen, Sokoban) tetap memakai tema pilihannya sendiri.</p>${bar}</div>`;
+      <div class="chips">${chips}</div><div class="thgrid">${cards}</div><p class="muted" style="margin:0;font-size:13px">Mode Gelap memakai pasangan gelap dari tema terang. Game milikmu (Shikaku, Slitherlink, KenKen, Sokoban, Masyu) tetap memakai tema pilihannya sendiri.</p>${bar}</div>`;
   }
   $('#main').addEventListener('click', (e) => {
     if (screen !== 'themes') return; let b;
@@ -467,7 +467,7 @@
     play: ['Permainan', 'pad', () => `${srow('Konfirmasi sebelum kirim', 'Jawaban dikunci setelah tekan tombol', sw('confirm', S.set.confirm))}${srow('Tampilkan timer', 'Sembunyikan untuk main santai', sw('timer', S.set.timer))}${srow('Tandai kesalahan otomatis', 'Light Up: lampu & angka yang bentrok langsung merah', sw('autoMark', S.set.autoMark))}`, () => `${S.set.confirm ? 'Konfirmasi kirim' : 'Tanpa konfirmasi'} · timer ${S.set.timer ? 'aktif' : 'mati'}`],
     sound: ['Suara & getar', 'sound', () => `${srow('Efek suara', '', sw('sound', S.set.sound))}${srow('Getar halus saat ketuk', 'Di perangkat yang mendukung', sw('vib', S.set.vib))}`, () => `Suara ${S.set.sound ? 'aktif' : 'mati'} · getar ${S.set.vib ? 'aktif' : 'mati'}`],
     access: ['Aksesibilitas', 'access', () => `${srow('Kurangi gerakan', 'Animasi & konfeti dimatikan', sw('motion', S.set.motion))}${srow('Mode ramah buta warna', 'Nomor di titik Flow & tanda di Lights Out', sw('colorblind', S.set.colorblind))}`, () => `Kurangi gerakan ${S.set.motion ? 'aktif' : 'mati'} · buta warna ${S.set.colorblind ? 'aktif' : 'mati'}`],
-    data: ['Data', 'data', () => `${srow('Cadangkan progres', 'Unduh file .json (termasuk 4 game milikmu)', '<button class="btn" data-export>Ekspor</button>')}${srow('Pulihkan progres', 'Dari file cadangan', '<button class="btn" data-import>Impor</button>')}${srow('Hapus progres Arena', 'Konfirmasi dua kali; game milikmu tidak ikut terhapus', '<button class="btn danger" data-reset>Reset</button>')}`, () => 'Ekspor · impor · reset']
+    data: ['Data', 'data', () => `${srow('Cadangkan progres', 'Unduh file .json (termasuk 5 game milikmu)', '<button class="btn" data-export>Ekspor</button>')}${srow('Pulihkan progres', 'Dari file cadangan', '<button class="btn" data-import>Impor</button>')}${srow('Hapus progres Arena', 'Konfirmasi dua kali; game milikmu tidak ikut terhapus', '<button class="btn danger" data-reset>Reset</button>')}`, () => 'Ekspor · impor · reset']
   };
   const narrow = () => innerWidth < 700;
   function settingsHTML() {
@@ -493,7 +493,7 @@
       const keep = { theme: 'kertas', mode: S.mode, set: S.set }; S = Object.assign(defaults(), keep); save(true); applyTheme(); render(); toast('Progres Arena sudah dihapus.');
     }
   });
-  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon'];
+  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1'];
   function exportData() {
     const out = { app: 'arena-logika', v: 1, at: new Date().toISOString(), data: {} };
     [KEY, ...EXT_KEYS].forEach((k) => { const v = localStorage.getItem(k); if (v) out.data[k] = v; });
@@ -507,7 +507,7 @@
       const f = inp.files[0]; if (!f) return;
       try {
         const o = JSON.parse(await f.text()); if (!o || o.app !== 'arena-logika' || !o.data) throw 0;
-        if (!(await confirmDlg('Pulihkan progres?', 'Progres di perangkat ini akan diganti dengan isi file cadangan, termasuk 4 game milikmu.', 'Pulihkan'))) return;
+        if (!(await confirmDlg('Pulihkan progres?', 'Progres di perangkat ini akan diganti dengan isi file cadangan, termasuk 5 game milikmu.', 'Pulihkan'))) return;
         Object.entries(o.data).forEach(([k, v]) => { if (k === KEY || EXT_KEYS.includes(k)) localStorage.setItem(k, v); });
         S = migrate(JSON.parse(localStorage.getItem(KEY))); applyTheme(); render(); toast('Progres berhasil dipulihkan.');
       } catch (e) { toast('File ini bukan cadangan Arena Logika.'); }
