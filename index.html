@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arena Logika</title>
+  <meta name="description" content="Kumpulan game asah logika: Shikaku, Slitherlink, KenKen, Sokoban, Mine Logic, Light Up, Lights Out, 2048, Flow Connect.">
+  <meta name="theme-color" content="#4338CA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Arena Logika">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <nav class="side" aria-label="Navigasi utama">
+      <div class="brand"><img src="icon.svg" alt="" width="40" height="40"><span>Arena Logika</span></div>
+      <div class="navlist" id="sideNav"></div>
+      <div class="streak" id="sideStreak"></div>
+    </nav>
+    <main id="main" tabindex="-1"></main>
+    <nav class="tabbar" id="tabbar" aria-label="Navigasi utama"></nav>
+  </div>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="dlg-box" id="dlgBox"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="themes.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
