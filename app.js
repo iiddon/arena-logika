@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 4, APP_DATE = '12 Des 2026';
+  const APP_VERSION = 5, APP_DATE = '12 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -93,6 +93,89 @@
     const meta = $('meta[name="theme-color"]'); if (meta) meta.content = c.bg;
     document.body.classList.toggle('reduce', !!S.set.motion);
     document.body.classList.toggle('cb', !!S.set.colorblind);
+    applyWorld(t);
+  }
+  // ---------- Dunia tema: huruf, gaya kartu, latar bergerak ----------
+  const FONT_URL = { 'Space Grotesk': 'Space+Grotesk:wght@500;700', 'Fredoka': 'Fredoka:wght@500;600;700', 'Nunito': 'Nunito:wght@700;800;900', 'Press Start 2P': 'Press+Start+2P' };
+  const fontsLoaded = {};
+  function loadFont(f) { if (!FONT_URL[f] || fontsLoaded[f]) return; fontsLoaded[f] = 1; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${FONT_URL[f]}&display=swap`; document.head.appendChild(l); }
+  const FX_N = { stars: 46, dust: 18, chalk: 22, fireflies: 16, bubbles: 18, sparkles: 18, snow: 36, leaves: 14, petals: 18, rain: 22, pixels: 16, embers: 22, steam: 6, candy: 16, clouds: 6, none: 0 };
+  let worldKey = '';
+  function fxColor(t) { const w = t.w; return { petals: '#F9A8D4', leaves: '#EA8A2E', fireflies: '#FDE047', snow: '#FFFFFF', bubbles: 'rgba(255,255,255,.9)', embers: '#FB923C', steam: 'rgba(255,255,255,.75)', clouds: 'rgba(255,255,255,.95)', chalk: 'rgba(255,255,255,.75)', stars: '#FFFFFF' }[w.fx] || t.c.acc; }
+  function sceneSVG(k, t) {
+    const a = t.c.acc, c = t.c;
+    const S2 = {
+      planet: `<svg class="sc tr" viewBox="0 0 180 180"><circle cx="90" cy="90" r="56" fill="#7C3AED"/><circle cx="72" cy="72" r="56" fill="#A78BFA" opacity=".35"/><ellipse cx="90" cy="96" rx="88" ry="20" fill="none" stroke="#FDE68A" stroke-width="5" opacity=".85" transform="rotate(-14 90 96)"/><circle cx="60" cy="70" r="8" fill="#6D28D9"/><circle cx="104" cy="112" r="6" fill="#6D28D9"/></svg><i class="shoot"></i>`,
+      moon: `<svg class="sc tr" viewBox="0 0 160 160"><circle cx="80" cy="80" r="60" fill="#F8FAFC" opacity=".12"/><circle cx="80" cy="80" r="44" fill="#E2E8F0"/><circle cx="66" cy="70" r="8" fill="#CBD5E1"/><circle cx="94" cy="96" r="6" fill="#CBD5E1"/><circle cx="96" cy="64" r="4" fill="#CBD5E1"/></svg><i class="shoot"></i>`,
+      branch: `<svg class="sc tr wide" viewBox="0 0 380 200"><path d="M380 30C300 40 240 70 170 60S60 90 0 70" stroke="#7C4A3A" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M250 55c-10 25-30 40-55 48M150 62c-5 22-20 38-40 46" stroke="#7C4A3A" stroke-width="5" fill="none" stroke-linecap="round"/>${[[330, 36], [290, 46], [250, 56], [210, 64], [200, 100], [170, 58], [110, 106], [130, 64], [60, 80], [350, 24], [230, 88]].map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="12" fill="#FBCFE8"/><circle r="5" fill="#F472B6"/></g>`).join('')}</svg>`,
+      hills: `<svg class="sc bot" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120l30-40 30 40 25-55 30 55 30-35 30 35 35-60 35 60 30-40 30 40 35-50 30 50 30-30v130z" fill="#9CC891" opacity=".55"/><path d="M0 200v-50l40-30 40 30 40-25 50 30 40-20 50 25 40-30 50 30 50-20v60z" fill="#7FB874" opacity=".55"/></svg><svg class="sc tr sway" viewBox="0 0 24 24"><path d="M12 2C6 6 4 12 6 20c8-1 13-7 12-16-2-1-4-2-6-2z" fill="#4D9A5E"/><path d="M6 20 16 8" stroke="#2F6B3F" stroke-width="1.5"/></svg>`,
+      hills2: `<svg class="sc bot" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200v-70q60-60 120 0t140-10 140 10v70z" fill="#F59E0B" opacity=".35"/><path d="M0 200v-40q80-40 160 0t240 0v40z" fill="#C2410C" opacity=".3"/></svg>`,
+      waves: `<svg class="sc bot wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 50q50-30 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V120H0z" fill="#7DD3FC" opacity=".55"/><path d="M0 75q50-25 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V120H0z" fill="#38BDF8" opacity=".45"/></svg><svg class="sc fish" viewBox="0 0 120 70"><path d="M10 35c20-25 60-25 80 0-20 25-60 25-80 0z" fill="#F97316"/><path d="M90 35l25-18v36z" fill="#FB923C"/><circle cx="30" cy="30" r="4" fill="#0B2530"/><path d="M50 18v34M62 20v30" stroke="#fff" stroke-width="5" opacity=".8"/></svg>`,
+      snowman: `<svg class="sc br" viewBox="0 0 120 150"><circle cx="60" cy="110" r="36" fill="#fff" stroke="#BFDBFE" stroke-width="3"/><circle cx="60" cy="56" r="26" fill="#fff" stroke="#BFDBFE" stroke-width="3"/><circle cx="51" cy="52" r="3" fill="#14213D"/><circle cx="69" cy="52" r="3" fill="#14213D"/><path d="M60 60l16 4-16 3z" fill="#F97316"/><path d="M36 78h48" stroke="#DC2626" stroke-width="7" stroke-linecap="round"/><rect x="42" y="18" width="36" height="10" rx="3" fill="#14213D"/><rect x="48" y="2" width="24" height="18" rx="3" fill="#14213D"/></svg>`,
+      sun: `<svg class="sc bot" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet"><circle cx="200" cy="160" r="90" fill="#FB923C" opacity=".45"/><circle cx="200" cy="160" r="64" fill="#F97316" opacity=".55"/><path d="M0 150h400" stroke="#C2410C" stroke-width="2" opacity=".3"/></svg>`,
+      sun2: `<svg class="sc tr spin" viewBox="0 0 120 120"><circle cx="60" cy="60" r="26" fill="#FDE047"/><g stroke="#FACC15" stroke-width="5" stroke-linecap="round">${[...Array(8)].map((_, i) => `<path transform="rotate(${i * 45} 60 60)" d="M60 14v12"/>`).join('')}</g></svg>`,
+      dunes: `<svg class="sc bot" viewBox="0 0 400 160" preserveAspectRatio="none"><path d="M0 160v-60q100-60 200 0t200-20v80z" fill="#E9C48A" opacity=".55"/><path d="M0 160v-30q120-40 240 0t160 0v30z" fill="#D9A25F" opacity=".5"/></svg><svg class="sc tr" viewBox="0 0 120 120"><circle cx="60" cy="60" r="30" fill="#FBBF24" opacity=".7"/></svg>`,
+      alien: `<svg class="sc tr px" viewBox="0 0 12 9" shape-rendering="crispEdges"><path d="M2 0h1v1H2zM9 0h1v1H9zM3 1h1v1H3zM8 1h1v1H8zM2 2h8v1H2zM1 3h2v1H1zM4 3h4v1H4zM9 3h2v1H9zM0 4h12v1H0zM0 5h1v1H0zM2 5h8v1H2zM11 5h1v1h-1zM0 6h1v1H0zM2 6h1v1H2zM9 6h1v1H9zM11 6h1v1h-1zM3 7h2v1H3zM7 7h2v1H7z" fill="${t.conf[1] || a}"/></svg><i class="scan"></i>`,
+      volcano: `<svg class="sc br" viewBox="0 0 200 140"><path d="M10 140L80 40h40l70 100z" fill="#3D2520"/><path d="M80 40h40l-8 14-12-6-12 8z" fill="#F97316"/><path d="M95 40c0-20 10-30 20-36" stroke="#FB923C" stroke-width="6" fill="none" opacity=".6"/></svg>`,
+      aurora: `<svg class="sc top aur" viewBox="0 0 400 160" preserveAspectRatio="none"><path d="M0 60q100-60 200 0t200-20v40q-100 30-200-10T0 100z" fill="#34D399" opacity=".25"/><path d="M0 30q120-40 240 10t160-10v30q-80 30-160 0T0 70z" fill="#22D3EE" opacity=".2"/><path d="M0 90q140-50 260 0t140 0v20q-80 20-150 0T0 120z" fill="#A78BFA" opacity=".18"/></svg>`,
+      cup: `<svg class="sc br" viewBox="0 0 140 130"><path d="M20 50h80v36a34 34 0 0 1-34 34h-12a34 34 0 0 1-34-34z" fill="#6F4E37"/><path d="M100 60h10a14 14 0 0 1 0 28h-12" stroke="#6F4E37" stroke-width="8" fill="none"/><ellipse cx="60" cy="50" rx="40" ry="8" fill="#3B2416"/><path d="M10 122h110" stroke="#C08B5C" stroke-width="6" stroke-linecap="round"/></svg>`,
+      skyline: `<svg class="sc bot" viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 140V80h30V50h24v40h20V30h30v60h18V60h26v30h22V40h28v50h20V70h26v-30h30v50h20V60h28v80z" fill="#0E3440" opacity=".9"/><path d="M0 140V80h30V50h24v40h20V30h30v60h18V60h26v30h22V40h28v50h20V70h26v-30h30v50h20V60h28" fill="none" stroke="#22D3EE" stroke-width="1.5" opacity=".7"/></svg>`,
+      splash: `<svg class="sc tr" viewBox="0 0 120 120"><path d="M60 20c14 0 10 18 24 18s8 20 0 26 6 22-10 24-16 12-28 4-26 2-26-14-16-12-8-26 30-32 48-32z" fill="#111" opacity=".85"/><circle cx="16" cy="30" r="6" fill="#111"/><circle cx="104" cy="96" r="5" fill="#111"/></svg>`,
+      kawung: `<svg class="sc tr" viewBox="0 0 120 120">${[[60, 30], [60, 90], [30, 60], [90, 60]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="${x === 60 ? 14 : 26}" ry="${x === 60 ? 26 : 14}" fill="none" stroke="#7C2D12" stroke-width="4"/>`).join('')}<circle cx="60" cy="60" r="5" fill="#B45309"/></svg>`
+    };
+    return S2[k] || '';
+  }
+  function applyWorld(t) {
+    const w = t.w, b = document.body, r = document.documentElement.style;
+    loadFont(w.head);
+    r.setProperty('--head', `"${w.head}",var(--font)`); r.setProperty('--rad', w.rad + 'px'); r.setProperty('--fxc', fxColor(t));
+    r.setProperty('--bgx', w.bgx || 'linear-gradient(var(--bg),var(--bg))');
+    b.className = b.className.replace(/\b(cs|th|fxk)-[\w-]+/g, '').trim();
+    b.classList.add('cs-' + w.cs, 'th-' + t.id, 'fxk-' + w.fx);
+    const key = t.id + (S.set.motion ? 'm' : '');
+    if (key === worldKey) return; worldKey = key;
+    let h = sceneSVG(w.scene, t);
+    const n = FX_N[w.fx] || 0, rnd = (a, z) => a + Math.random() * (z - a);
+    const cols = t.conf;
+    for (let i = 0; i < n; i++) {
+      const st = `left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 100).toFixed(1)}%;animation-delay:-${rnd(0, 12).toFixed(1)}s;animation-duration:${rnd(6, 14).toFixed(1)}s;--z:${rnd(0.6, 1.4).toFixed(2)};--c:${cols[i % cols.length]}`;
+      h += `<i class="fx fx-${w.fx}" style="${st}"></i>`;
+    }
+    $('#world').innerHTML = h;
+  }
+  // Percikan saat latar diketuk
+  const BURST = { stars: 'star', sparkles: 'star', petals: 'petal', leaves: 'leaf', fireflies: 'glow', snow: 'snow', bubbles: 'ring', clouds: 'ring', pixels: 'sq', rain: 'sq', embers: 'glow', candy: 'dot', steam: 'ring', chalk: 'dot', dust: 'dot', none: 'dot' };
+  function burst(x, y) {
+    if (S.set.motion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = activeTheme(), shape = BURST[t.w.fx] || 'dot';
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('i'); el.className = 'burst b-' + shape;
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--c', t.conf[i % t.conf.length]);
+      document.body.appendChild(el);
+      const ang = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+      const an = el.animate([{ transform: 'translate(-50%,-50%) scale(.4) rotate(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px),calc(-50% + ${Math.sin(ang) * d + 20}px)) scale(1) rotate(${Math.random() * 360}deg)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      an.onfinish = () => el.remove();
+    }
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!['home', 'levels', 'progress', 'themes', 'settings', 'setsub'].includes(screen)) return;
+    if (e.target.closest('button,a,input,label,select,.card,.gcard,.cont,.daily,.thbar,.tabbar,.side,.dlg')) return;
+    burst(e.clientX, e.clientY); sound('tap');
+  });
+  // Transisi saat ganti tema
+  function wipe(x, y, color, then) {
+    if (S.set.motion || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) { then(); return; }
+    const o = document.createElement('div'); o.className = 'wipe'; o.style.background = color; document.body.appendChild(o);
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    o.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: 420, easing: 'ease-in' }).onfinish = () => {
+      then(); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380 }).onfinish = () => o.remove();
+    };
+  }
+  function greeting() {
+    const t = activeTheme(), h = new Date().getHours();
+    if (t.w.head === 'Press Start 2P') return esc(t.w.greet) + '<span class="cur">_</span>';
+    const sal = h < 4 ? 'Selamat malam' : h < 10 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+    return `${sal}! ${esc(t.w.greet)}`;
   }
   mq.addEventListener && mq.addEventListener('change', applyTheme);
 
@@ -104,7 +187,12 @@
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
-      const f = { tap: 520, merge: 660, bad: 180, win: 880 }[kind] || 500; o.frequency.value = f; o.type = kind === 'bad' ? 'sawtooth' : 'sine';
+      const pk = activeTheme().w.snd;
+      const base = { soft: 1, wood: 0.6, chip: 1.2, bell: 1.5, water: 0.9 }[pk] || 1;
+      const f = ({ tap: 520, merge: 660, bad: 180, win: 880 }[kind] || 500) * (kind === 'bad' ? 1 : base); o.frequency.value = f;
+      o.type = kind === 'bad' ? 'sawtooth' : pk === 'chip' ? 'square' : pk === 'wood' ? 'triangle' : 'sine';
+      if (pk === 'water' && kind !== 'bad') o.frequency.exponentialRampToValueAtTime(f * 0.55, actx.currentTime + 0.14);
+      if (pk === 'chip' && kind === 'tap') o.frequency.setValueAtTime(f * 1.5, actx.currentTime + 0.04);
       const t = actx.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'tap' ? 0.05 : 0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'win' ? 0.5 : 0.12));
       o.start(t); o.stop(t + 0.55);
       if (kind === 'win') { const o2 = actx.createOscillator(); o2.connect(g); o2.frequency.value = 1175; o2.start(t + 0.12); o2.stop(t + 0.55); }
@@ -126,11 +214,22 @@
   function confirmDlg(title, text, ok = 'Ya', cancel = 'Batal', extra = '') {
     return openDlg(`<h2 id="dlgTitle">${title}</h2><p>${text}</p>${extra}<div class="dlg-acts"><button class="btn" data-v="false">${cancel}</button><button class="btn pri" data-v="true" data-focus>${ok}</button></div>`);
   }
-  function confetti(colors) {
+  function confetti(colors, shape) {
+    shape = shape || activeTheme().w.cf;
     if (S.set.motion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cv = $('#confetti'), ctx = cv.getContext('2d'); const W = (cv.width = innerWidth * devicePixelRatio), H = (cv.height = innerHeight * devicePixelRatio);
     const ps = [...Array(120)].map(() => ({ x: Math.random() * W, y: -Math.random() * H * 0.3, vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 5, s: (5 + Math.random() * 7) * devicePixelRatio, r: Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)] }));
-    let f = 0; (function tick() { ctx.clearRect(0, 0, W, H); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += 0.1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6); ctx.restore(); } if (++f < 170) requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H); })();
+    let f = 0; (function tick() { ctx.clearRect(0, 0, W, H); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += 0.1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.strokeStyle = p.c; drawShape(ctx, shape, p.s); ctx.restore(); } if (++f < 170) requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H); })();
+  }
+
+  function drawShape(ctx, sh, s) {
+    if (sh === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.25 : s * 0.6, a = i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+    else if (sh === 'petal') { ctx.beginPath(); ctx.ellipse(0, 0, s * 0.35, s * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (sh === 'leaf') { ctx.beginPath(); ctx.moveTo(0, -s * 0.6); ctx.quadraticCurveTo(s * 0.6, 0, 0, s * 0.6); ctx.quadraticCurveTo(-s * 0.6, 0, 0, -s * 0.6); ctx.fill(); }
+    else if (sh === 'snow') { ctx.lineWidth = s * 0.14; ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; ctx.moveTo(Math.cos(a) * s * 0.6, Math.sin(a) * s * 0.6); ctx.lineTo(-Math.cos(a) * s * 0.6, -Math.sin(a) * s * 0.6); } ctx.stroke(); }
+    else if (sh === 'bubble') { ctx.lineWidth = s * 0.12; ctx.beginPath(); ctx.arc(0, 0, s * 0.45, 0, Math.PI * 2); ctx.stroke(); }
+    else if (sh === 'pixel') ctx.fillRect(-s / 2, -s / 2, s * 0.8, s * 0.8);
+    else ctx.fillRect(-s / 2, -s / 3, s, s * 0.6);
   }
 
   // ---------- Navigasi ----------
@@ -150,6 +249,7 @@
     if (screen === 'embed' && to !== 'embed') { $('#main').innerHTML = ''; screen = to; unsyncEmbed(); }
     screen = to; screenArg = arg;
     document.body.classList.toggle('nonav', to === 'game' || to === 'embed');
+    document.body.classList.toggle('ingame', to === 'game' || to === 'embed');
     document.body.classList.toggle('nonav-wide', to === 'embed');
     renderNav(); render(); $('#main').focus({ preventScroll: true });
   }
@@ -194,7 +294,7 @@
     const done = !!S.daily.done[todayKey()];
     const daily = `<button class="daily" data-daily><small>${ic('cal')}TANTANGAN HARIAN</small><b>Light Up 7×7</b><span>${done ? 'Selesai hari ini · +5 ★' : `Seri ${S.daily.streak || 0} hari · +5 ★ bonus`}</span></button>`;
     const chips = ['Semua', 'Grid', 'Gerak', 'Coding', 'Favorit'].map((c) => `<button class="chip${filter === c ? ' on' : ''}${c === 'Favorit' ? ' fav' : ''}" data-filter="${c}" aria-pressed="${filter === c}" aria-label="${c}${counts[c] ? ', ' + counts[c] + ' game' : ''}">${c === 'Favorit' ? ic('heart') + '<span class="lbl">Favorit</span>' : c}${counts[c] ? '<span class="cnt"> · ' + counts[c] + '</span>' : ''}</button>`).join('');
-    return `<div class="scr" id="homeScr"><div class="home-top"><div><h1 class="h1">Halo! Mau asah otak apa hari ini?</h1><p class="sub">${GAMES.length} game · ${totalStars()} ★ terkumpul</p></div>
+    return `<div class="scr" id="homeScr"><div class="home-top"><div><h1 class="h1">${greeting()}</h1><p class="sub">${GAMES.length} game · ${totalStars()} ★ ${esc(activeTheme().w.noun)} terkumpul</p></div>
       <label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari game…" aria-label="Cari game" value="${esc(query)}" autocomplete="off">${query ? '<button class="xbtn" data-clear aria-label="Hapus pencarian">×</button>' : ''}</label></div>
       <div class="hero">${cont}${daily}</div><div class="chips one" role="group" aria-label="Kategori">${chips}</div><div id="grid">${gridHTML()}</div></div>`;
   }
@@ -262,7 +362,7 @@
     if (!puz) { toast('Papan gagal dibuat. Coba level lain.'); return; }
     game = { id, def, level, puz, curKey, elapsed: saved ? saved.time || 0 : 0, paused: false, won: false, last: performance.now() };
     S.last = { game: id, level }; S.played[id] = true; save();
-    screen = 'game'; document.body.classList.add('nonav'); document.body.classList.remove('nonav-wide'); renderNav();
+    screen = 'game'; document.body.classList.add('nonav', 'ingame'); document.body.classList.remove('nonav-wide'); renderNav();
     const m = $('#main');
     const lvName = level === 'daily' ? 'Tantangan Harian' : def.endless ? 'Klasik' : `Level ${tierInfo(id, level).idx + 1}`;
     const sub = level === 'daily' ? `Light Up 7×7 · ${todayKey()}` : def.endless ? '4×4 · tersimpan otomatis' : `${tierInfo(id, level).tier.name} · ${puz.size} · tersimpan otomatis`;
@@ -363,7 +463,7 @@
     }
     if (!S.fastest || time < S.fastest) S.fastest = time;
     const d = todayKey(); S.log[d] = (S.log[d] || 0) + 1;
-    save(true); updateGameUI(); sound('win'); confetti(activeTheme().conf);
+    save(true); updateGameUI(); sound('win'); confetti(activeTheme().conf, activeTheme().w.cf);
     const hasNext = lv !== 'daily' && lv + 1 < levelCount(id) && tierInfo(id, lv + 1).ti === tierInfo(id, lv).ti;
     setTimeout(async () => {
       const big = `<div class="wstars">${starSvg(r.stars >= 1)}${starSvg(r.stars >= 2, 'm')}${starSvg(r.stars >= 3)}</div>`;
@@ -378,7 +478,7 @@
     persistGame(); updateGameUI();
   }
   function on2048Milestone(r) {
-    S.best2048 = Math.max(S.best2048, Math.max(...ctrl.state().grid)); save(true); sound('win'); confetti(activeTheme().conf);
+    S.best2048 = Math.max(S.best2048, Math.max(...ctrl.state().grid)); save(true); sound('win'); confetti(activeTheme().conf, activeTheme().w.cf);
     const d = todayKey(); S.log[d] = (S.log[d] || 0) + 1;
     openDlg(`<div class="wstars">${starSvg(r.stars >= 1)}${starSvg(r.stars >= 2, 'm')}${starSvg(r.stars >= 3)}</div><h2 id="dlgTitle">${r.stars >= 3 ? 'Kamu mencapai 2048!' : 'Target baru tercapai!'}</h2><p>${esc(r.detail)}</p><div class="dlg-acts"><button class="btn pri" data-v="true" data-focus>Lanjut main</button></div>`, 'win');
   }
@@ -387,7 +487,7 @@
   const IOS_APP = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
   function openEmbed(id) {
     const g = gameById(id); S.last = { game: id, level: null }; S.played[id] = true; save();
-    screen = 'embed'; screenArg = id; document.body.classList.add('nonav', 'nonav-wide'); renderNav();
+    screen = 'embed'; screenArg = id; document.body.classList.add('nonav', 'nonav-wide', 'ingame'); renderNav();
     $('#main').innerHTML = `<div class="embed"><div class="eload" id="eload">Memuat ${esc(g.name)}…</div><iframe id="eframe" title="${esc(g.name)}" src="${g.path}?arena=1" allow="fullscreen"></iframe>${IOS_APP ? `<button class="efab" data-eback aria-label="Kembali ke Arena Logika"><img src="icon.svg" alt=""></button>` : ''}</div>`;
     const fr = $('#eframe');
     fr.addEventListener('load', () => {
@@ -466,12 +566,13 @@
       const locked = t.cost > tot, cur = t.id === S.theme, sel = t.id === (previewTheme || S.theme);
       const mini = '100101011'.split('').map((ch) => `<i style="background:${ch === '1' ? t.c.acc : t.c.surf};${ch === '1' ? '' : 'box-shadow:inset 0 0 0 1px rgba(128,128,128,.3)'}"></i>`).join('');
       const status = cur ? `<b style="color:var(--acc);font-family:var(--font);font-size:12px;padding:0">Dipakai</b>` : locked ? `${ic('lock')}${t.cost} ★` : 'Terbuka';
-      return `<button class="thc${sel ? ' sel' : ''}${locked ? ' locked' : ''}" data-theme="${t.id}" aria-pressed="${sel}" aria-label="Tema ${t.name}${locked ? `, terkunci, butuh ${t.cost} bintang` : ''}"><span class="pv" style="background:${t.c.bg}"><span class="mini">${mini}</span><span class="dot" style="background:${t.c.acc}"></span></span><b>${t.name}</b><small>${status}</small></button>`;
+      const fxp = t.w.fx !== 'none' ? [0, 1, 2, 3].map((i) => `<i class="fx fx-${t.w.fx}" style="left:${18 + i * 22}%;top:${20 + (i % 2) * 40}%;animation-delay:-${i * 1.3}s;--c:${t.conf[i % t.conf.length]};--fxc:${t.w.fx === 'stars' ? '#fff' : t.conf[0]}"></i>`).join('') : '';
+      return `<button class="thc${sel ? ' sel' : ''}${locked ? ' locked' : ''}" data-theme="${t.id}" aria-pressed="${sel}" aria-label="Tema ${t.name}${locked ? `, terkunci, butuh ${t.cost} bintang` : ''}"><span class="pv" style="background:${t.w.bgx || t.c.bg}">${fxp}<span class="mini">${mini}</span><span class="dot" style="background:${t.c.acc}"></span></span><b style="font-family:'${t.w.head}',var(--font);${t.w.head === 'Press Start 2P' ? 'font-size:10px' : ''}">${t.name}</b><small class="tg">${esc(t.w.tags[0])}</small><small>${status}</small></button>`;
     }).join('');
     const mode = `<div class="seg" role="radiogroup" aria-label="Mode">${[['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Otomatis']].map(([k, n]) => `<button role="radio" aria-checked="${S.mode === k}" class="${S.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div>`;
     const chips = ['Semua', ...GROUPS].map((g) => `<button class="chip${thGroup === g ? ' on' : ''}" data-thg="${g}">${g === 'Semua' ? 'Semua · 30' : g}</button>`).join('');
     const pv = previewTheme && previewTheme !== S.theme ? byId(previewTheme) : null;
-    const bar = pv ? `<div class="thbar"><span class="t"><b>${pv.name} dipilih</b><span>Pratinjau tampil di layar. Belum dipakai sampai kamu konfirmasi.</span></span><button class="btn ghost" data-thcancel>Batal</button><button class="btn inv" data-thok>Pakai tema</button></div>` : '';
+    const bar = pv ? `<div class="thbar"><span class="t"><b>${pv.name} dipilih</b><span class="tags">${pv.w.tags.map((x) => `<em>${esc(x)}</em>`).join('')}</span><span>Ketuk latar untuk mencoba percikannya. Belum dipakai sampai kamu konfirmasi.</span></span><span class="acts"><button class="btn ghost" data-thcancel>Batal</button><button class="btn inv" data-thok>Pakai tema</button></span></div>` : '';
     return `<div class="scr"><div class="between" style="flex-wrap:wrap"><div><h1 class="h1">Tema</h1><p class="sub">Berlaku untuk 5 game baru & menu Arena · ${unlocked} dari 30 terbuka</p></div>${mode}</div>
       <div class="chips">${chips}</div><div class="thgrid">${cards}</div><p class="muted" style="margin:0;font-size:13px">Mode Gelap memakai pasangan gelap dari tema terang. Game milikmu (Shikaku, Slitherlink, KenKen, Sokoban, Masyu, Kandang Dua) tetap memakai tema pilihannya sendiri.</p>${bar}</div>`;
   }
@@ -484,7 +585,11 @@
     } else if ((b = e.target.closest('[data-thg]'))) { thGroup = b.dataset.thg; render(); }
     else if ((b = e.target.closest('[data-mode]'))) { S.mode = b.dataset.mode; save(); applyTheme(); render(); }
     else if (e.target.closest('[data-thcancel]')) { previewTheme = null; applyTheme(); render(); }
-    else if (e.target.closest('[data-thok]')) { S.theme = previewTheme; previewTheme = null; save(true); applyTheme(); render(); toast(`Tema ${byId(S.theme).name} dipakai.`); }
+    else if ((b = e.target.closest('[data-thok]'))) {
+      const id = previewTheme, nt = byId(id), rc = b.getBoundingClientRect();
+      wipe(rc.left + rc.width / 2, rc.top + rc.height / 2, nt.c.acc, () => { S.theme = id; previewTheme = null; save(true); applyTheme(); render(); });
+      setTimeout(() => { confetti(nt.conf, nt.w.cf); sound('win'); toast(`Tema ${nt.name} dipakai.`); }, 500);
+    }
   });
 
   // ---------- Pengaturan ----------

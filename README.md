@@ -26,3 +26,10 @@ Bintang dan progres dibaca langsung dari penyimpanan tiap game (alamatnya sama, 
 Naikkan `APP_VERSION` di `app.js` dan `CACHE` di `sw.js` setiap kali upload.
 
 Aplikasi terpasang berjalan layar penuh (bar status & navigasi Android disembunyikan). Saat game milik iiddon dibuka, warna latar dan bar atas mengikuti warna game itu.
+
+## Dunia tema (versi 5)
+
+Setiap tema (`themes.js`, bagian `WORLD`) punya huruf judul, gaya kartu (`cs`), partikel latar bergerak (`fx`),
+hiasan besar (`scene`), paket suara (`snd`), bentuk konfeti (`cf`), dan sapaan sendiri.
+Mengetuk area kosong memunculkan percikan sesuai tema. Ganti tema memakai transisi lingkaran.
+Semua animasi mati bila "Kurangi gerakan" aktif.

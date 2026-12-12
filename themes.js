@@ -43,6 +43,44 @@
     T('kontras', 'Kontras Tinggi', 'Spesial', 0, false, C('#FFFFFF', '#FFFFFF', '#000000', '#1F1F1F', '#000000', '#0000CC', '#E6E6FF', '#00007A'), 'none', ['#0000CC', '#000000', '#FFCC00'], 'tengah-malam'),
     T('buta-warna', 'Ramah Buta Warna', 'Spesial', 0, false, C('#F7F7F2', '#FFFFFF', '#111111', '#4D4D4D', '#DADAD2', '#0072B2', '#DCEEF8', '#003F63'), 'dots', ['#0072B2', '#E69F00', '#009E73', '#CC79A7'], 'tengah-malam')
   ];
+
+  // Dunia tiap tema: huruf, gaya kartu, partikel latar, hiasan, suara, konfeti, sapaan.
+  // cs: flat | glass | neon | wood | pixel | soft | ice | chalk | paper
+  // fx: partikel bergerak di latar; scene: hiasan besar; snd: paket suara; cf: bentuk konfeti
+  const W = (head, cs, rad, fx, scene, snd, cf, greet, noun, bgx, tags) => ({ head, cs, rad, fx, scene, snd, cf, greet, noun, bgx: bgx || null, tags });
+  const WORLD = {
+    'kertas': W('Space Grotesk', 'flat', 20, 'dust', null, 'soft', 'rect', 'Halaman baru, siap diisi ide.', 'bintang', null, ['Rapi & tenang', 'Debu kertas melayang']),
+    'tinta': W('Space Grotesk', 'paper', 6, 'none', 'splash', 'soft', 'rect', 'Hitam di atas putih. Fokus penuh.', 'bintang', null, ['Garis tinta tegas', 'Cipratan tinta']),
+    'kayu': W('Fredoka', 'wood', 16, 'dust', null, 'wood', 'leaf', 'Meja kayu sudah siap. Ayo main.', 'bintang', 'linear-gradient(180deg,#EFE4D2,#E6D3B6)', ['Kartu papan kayu', 'Bunyi ketukan kayu']),
+    'batu-tulis': W('Fredoka', 'chalk', 14, 'chalk', null, 'soft', 'rect', 'Papan tulis bersih. Saatnya berhitung.', 'bintang', null, ['Garis kapur', 'Debu kapur']),
+    'koran': W('Space Grotesk', 'paper', 4, 'none', null, 'soft', 'rect', 'Berita hari ini: kamu jago logika.', 'bintang', null, ['Gaya koran', 'Garis ganda']),
+    'monokrom': W('Space Grotesk', 'flat', 12, 'dust', null, 'soft', 'rect', 'Tanpa warna, tanpa gangguan.', 'bintang', null, ['Abu-abu tenang']),
+    'hutan': W('Fredoka', 'wood', 18, 'fireflies', 'hills', 'wood', 'leaf', 'Selamat datang di pondok hutan!', 'daun', 'linear-gradient(180deg,#CFE8C9 0%,#E6F2DF 40%,#F1F6EA 100%)', ['Kunang-kunang', 'Bukit & daun', 'Kartu kayu', 'Konfeti daun']),
+    'laut': W('Fredoka', 'glass', 22, 'bubbles', 'waves', 'water', 'bubble', 'Ombak tenang, otak segar.', 'mutiara', 'linear-gradient(180deg,#BAE6FD 0%,#E0F7FF 38%,#F0FBFF 60%,#CFEFFB 100%)', ['Ombak bergerak', 'Gelembung naik', 'Ikan berenang', 'Bunyi air']),
+    'senja': W('Fredoka', 'soft', 22, 'sparkles', 'sun', 'bell', 'star', 'Langit jingga, waktunya santai.', 'cahaya', 'linear-gradient(180deg,#FDBA74 0%,#FDE2CF 35%,#FDEEE4 70%)', ['Matahari terbenam', 'Kilau senja']),
+    'gurun': W('Fredoka', 'wood', 14, 'dust', 'dunes', 'wood', 'rect', 'Petualangan di padang pasir dimulai.', 'koin', 'linear-gradient(180deg,#FDE7C2 0%,#F6EBD9 50%)', ['Bukit pasir', 'Debu pasir']),
+    'salju': W('Nunito', 'ice', 24, 'snow', 'snowman', 'bell', 'snow', 'Hari bersalju. Hangatkan otak dengan puzzle.', 'kepingan salju', 'linear-gradient(180deg,#DCEBFA 0%,#EEF4FB 50%,#FFFFFF 100%)', ['Salju turun', 'Manusia salju', 'Kartu es', 'Konfeti salju']),
+    'musim-gugur': W('Fredoka', 'wood', 18, 'leaves', 'hills2', 'wood', 'leaf', 'Daun berguguran, pikiran makin jernih.', 'daun', 'linear-gradient(180deg,#FBD7B5 0%,#F8E9DC 45%)', ['Daun berguguran', 'Bukit oranye']),
+    'sakura': W('Nunito', 'soft', 28, 'petals', 'branch', 'bell', 'petal', 'Musim semi yang tenang. Pilih puzzle santaimu.', 'kelopak', 'linear-gradient(180deg,#FFE4EC 0%,#FFF4F7 45%,#FFF9FB 100%)', ['Kelopak jatuh', 'Dahan sakura', 'Kartu lembut', 'Konfeti kelopak']),
+    'mint': W('Nunito', 'soft', 26, 'bubbles', null, 'water', 'bubble', 'Segar seperti daun mint.', 'bintang', 'linear-gradient(180deg,#D1FAE5 0%,#ECFAF4 50%)', ['Gelembung segar']),
+    'lavender': W('Nunito', 'soft', 26, 'sparkles', null, 'bell', 'star', 'Tenang dan wangi. Ayo berpikir pelan-pelan.', 'bintang', 'linear-gradient(180deg,#E9E2FF 0%,#F3F0FF 50%)', ['Kilau ungu']),
+    'peach': W('Nunito', 'soft', 26, 'bubbles', null, 'bell', 'bubble', 'Manis seperti buah persik.', 'bintang', 'linear-gradient(180deg,#FFE3D3 0%,#FFF2EA 50%)', ['Gelembung lembut']),
+    'langit': W('Nunito', 'soft', 24, 'clouds', 'sun2', 'bell', 'rect', 'Langit cerah, ide melayang tinggi.', 'bintang', 'linear-gradient(180deg,#BFE3FB 0%,#EEF6FF 55%)', ['Awan berarak', 'Matahari cerah']),
+    'lemon': W('Nunito', 'soft', 24, 'sparkles', null, 'bell', 'star', 'Asam segar, semangat penuh.', 'bintang', 'linear-gradient(180deg,#FEF3C7 0%,#FEFBE8 50%)', ['Kilau kuning']),
+    'galaksi': W('Space Grotesk', 'glass', 20, 'stars', 'planet', 'soft', 'star', 'Malam berbintang. Siap berpikir sampai bulan?', 'bintang', 'radial-gradient(1200px 600px at 80% -10%,#3B2A7A 0%,transparent 60%),radial-gradient(900px 500px at 0% 100%,#1E3A8A 0%,transparent 55%),#0B0B1E', ['Bintang berkelip', 'Bintang jatuh', 'Planet bercincin', 'Konfeti bintang']),
+    'cyber': W('Space Grotesk', 'neon', 10, 'rain', 'skyline', 'chip', 'rect', 'Sistem siap. Jalankan otakmu.', 'kredit', 'linear-gradient(180deg,#061018 0%,#0A0F14 60%)', ['Hujan kode', 'Kota neon', 'Kartu neon']),
+    'arcade': W('Press Start 2P', 'pixel', 0, 'pixels', 'alien', 'chip', 'pixel', 'INSERT COIN!', 'koin', null, ['Huruf piksel', 'Alien 8-bit', 'Bunyi chiptune']),
+    'tengah-malam': W('Space Grotesk', 'glass', 20, 'stars', 'moon', 'soft', 'star', 'Bulan menemani. Satu puzzle lagi?', 'bintang', 'radial-gradient(900px 500px at 85% 0%,#1E3A8A 0%,transparent 60%),#0B1220', ['Bulan purnama', 'Bintang berkelip']),
+    'aurora': W('Space Grotesk', 'glass', 22, 'stars', 'aurora', 'bell', 'star', 'Cahaya utara menari di langit.', 'bintang', 'linear-gradient(180deg,#05211F 0%,#08161A 60%)', ['Aurora menari', 'Bintang berkelip']),
+    'vulkanik': W('Space Grotesk', 'neon', 16, 'embers', 'volcano', 'chip', 'rect', 'Panas! Otak siap meletus.', 'bara', 'linear-gradient(180deg,#2A0F08 0%,#170D0B 60%)', ['Bara beterbangan', 'Gunung berapi']),
+    'batik': W('Fredoka', 'paper', 14, 'dust', 'kawung', 'wood', 'petal', 'Motif warisan, logika masa kini.', 'bintang', null, ['Motif kawung', 'Kartu klasik']),
+    'kopi': W('Fredoka', 'wood', 18, 'steam', 'cup', 'wood', 'rect', 'Kopi siap. Waktunya fokus.', 'cangkir', 'linear-gradient(180deg,#E7D6C4 0%,#EEE3D8 50%)', ['Uap kopi', 'Cangkir hangat']),
+    'permen': W('Fredoka', 'soft', 28, 'candy', null, 'bell', 'bubble', 'Manis-manis, tapi otak tetap tajam!', 'permen', 'linear-gradient(180deg,#FFD6F0 0%,#FFF0FA 50%)', ['Permen berjatuhan', 'Warna ceria']),
+    'retro': W('Press Start 2P', 'pixel', 0, 'pixels', 'alien', 'chip', 'pixel', 'PLAYER 1 SIAP?', 'koin', null, ['Huruf piksel', 'Layar CRT', 'Alien 8-bit', 'Bunyi chiptune']),
+    'kontras': W('Space Grotesk', 'paper', 8, 'none', null, 'soft', 'rect', 'Jelas dan tegas untuk mata.', 'bintang', null, ['Kontras tinggi', 'Tanpa animasi latar']),
+    'buta-warna': W('Space Grotesk', 'flat', 16, 'none', null, 'soft', 'rect', 'Warna yang mudah dibedakan semua mata.', 'bintang', null, ['Palet aman buta warna'])
+  };
+  THEMES.forEach((t) => { t.w = WORLD[t.id]; });
   const GROUPS = ['Klasik', 'Alam', 'Pastel', 'Gelap & Neon', 'Spesial'];
 
   // Ornamen latar: SVG kecil yang diulang, sangat samar.
