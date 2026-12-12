@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 3, APP_DATE = '12 Des 2026';
+  const APP_VERSION = 4, APP_DATE = '12 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -147,7 +147,7 @@
   async function go(to, arg) {
     if (screen === 'themes' && to !== 'themes' && previewTheme) { previewTheme = null; applyTheme(); }
     if (screen === 'game' && to !== 'game') leaveGame();
-    if (screen === 'embed' && to !== 'embed') $('#main').innerHTML = '';
+    if (screen === 'embed' && to !== 'embed') { $('#main').innerHTML = ''; screen = to; unsyncEmbed(); }
     screen = to; screenArg = arg;
     document.body.classList.toggle('nonav', to === 'game' || to === 'embed');
     document.body.classList.toggle('nonav-wide', to === 'embed');
@@ -392,9 +392,29 @@
     const fr = $('#eframe');
     fr.addEventListener('load', () => {
       const l = $('#eload'); l && l.remove();
-      try { const d = fr.contentDocument; ['click', 'touchend', 'pointerup', 'keydown'].forEach((t) => d.addEventListener(t, () => guard(true), { capture: true, passive: true })); } catch (e) {}
+      try { const d = fr.contentDocument; ['click', 'touchend', 'pointerup', 'keydown'].forEach((t) => d.addEventListener(t, () => guard(true), { capture: true, passive: true })); syncEmbedColor(fr); } catch (e) {}
     });
   }
+  // Warna bar atas & latar mengikuti game yang sedang dibuka (termasuk saat tema game diganti)
+  let embedObs = null;
+  function syncEmbedColor(fr) {
+    if (embedObs) { embedObs.disconnect(); embedObs = null; }
+    let d; try { d = fr.contentDocument; } catch (e) { return; } if (!d) return;
+    const apply = () => {
+      if (screen !== 'embed') return;
+      const m = d.querySelector('meta[name="theme-color"]');
+      let bg = ''; try { bg = getComputedStyle(d.body).backgroundColor; if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(d.documentElement).backgroundColor; } catch (e) {}
+      if (bg === 'rgba(0, 0, 0, 0)') bg = '';
+      const c = (m && m.content) || bg; if (!c) return;
+      const meta = $('meta[name="theme-color"]'); if (meta) meta.content = c;
+      const box = $('.embed'); if (box) box.style.background = bg || c;
+      document.documentElement.style.background = bg || c; document.body.style.background = bg || c;
+    };
+    apply(); setTimeout(apply, 400);
+    try { embedObs = new MutationObserver(apply); embedObs.observe(d.documentElement, { subtree: true, attributes: true, attributeFilter: ['content', 'class', 'style', 'data-theme'] }); } catch (e) {}
+  }
+  function unsyncEmbed() { if (embedObs) { embedObs.disconnect(); embedObs = null; } document.documentElement.style.background = ''; document.body.style.background = ''; applyTheme(); }
+
   // Tombol kembali ditekan di beranda game -> pilihan kembali ke Arena / keluar / batal
   async function embedExitAsk() {
     if (dlgOpen() || screen !== 'embed') return;

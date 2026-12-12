@@ -24,3 +24,5 @@ Bintang dan progres dibaca langsung dari penyimpanan tiap game (alamatnya sama, 
 `index.html`, `style.css`, `app.js` (kerangka), `games.js` (5 game baru), `themes.js`, `sw.js`, `manifest.json`, ikon, `img/` (ikon game).
 
 Naikkan `APP_VERSION` di `app.js` dan `CACHE` di `sw.js` setiap kali upload.
+
+Aplikasi terpasang berjalan layar penuh (bar status & navigasi Android disembunyikan). Saat game milik iiddon dibuka, warna latar dan bar atas mengikuti warna game itu.
