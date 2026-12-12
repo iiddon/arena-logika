@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 2, APP_DATE = '10 Des 2026';
+  const APP_VERSION = 3, APP_DATE = '12 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -37,6 +37,7 @@
     { id: 'kenken', name: 'KenKen', cat: 'Grid', icon: 'img/kenken.png', badge: 'Milikmu', path: '../kenken/', info: ext('kenken-iiddon', (d) => { const n = (d.totals && d.totals.wins) || 0; return { n, text: `${n} kali menang` }; }) },
     { id: 'sokoban', name: 'Sokoban', cat: 'Gerak', icon: 'img/sokoban.png', badge: 'Milikmu', path: '../sokoban/', info: ext('sokoban-iiddon', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} level selesai` }; }) },
     { id: 'masyu', name: 'Masyu', cat: 'Grid', icon: 'img/masyu.png', badge: 'Milikmu', path: '../masyu/', info: ext('masyu.v1', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} puzzle selesai` }; }) },
+    { id: 'kandang-dua', name: 'Kandang Dua', cat: 'Grid', icon: 'img/kandang-dua.png', badge: 'Milikmu', path: '../kandang-dua/', info: ext('kandangdua.v1', (d) => { const n = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.solved) || 0), 0); return { n, text: `${n} level selesai` }; }) },
     { id: 'mine', name: 'Mine Logic', cat: 'Grid', icon: 'img/mine.png', badge: 'Baru', native: true },
     { id: 'lightup', name: 'Light Up', cat: 'Grid', icon: 'img/lightup.png', badge: 'Baru', native: true },
     { id: 'lightsout', name: 'Lights Out', cat: 'Gerak', icon: 'img/lightsout.png', badge: 'Baru', native: true },
@@ -192,10 +193,10 @@
     } else cont = `<button class="cont" data-open="lightsout"><span class="pl">${ic('play')}</span><span><small>MULAI DI SINI</small><b>Lights Out · Level 1</b><span>Game paling ringan untuk pemanasan</span></span></button>`;
     const done = !!S.daily.done[todayKey()];
     const daily = `<button class="daily" data-daily><small>${ic('cal')}TANTANGAN HARIAN</small><b>Light Up 7×7</b><span>${done ? 'Selesai hari ini · +5 ★' : `Seri ${S.daily.streak || 0} hari · +5 ★ bonus`}</span></button>`;
-    const chips = ['Semua', 'Grid', 'Gerak', 'Coding', 'Favorit'].map((c) => `<button class="chip${filter === c ? ' on' : ''}" data-filter="${c}" aria-pressed="${filter === c}">${c}${counts[c] ? ' · ' + counts[c] : ''}</button>`).join('');
+    const chips = ['Semua', 'Grid', 'Gerak', 'Coding', 'Favorit'].map((c) => `<button class="chip${filter === c ? ' on' : ''}${c === 'Favorit' ? ' fav' : ''}" data-filter="${c}" aria-pressed="${filter === c}" aria-label="${c}${counts[c] ? ', ' + counts[c] + ' game' : ''}">${c === 'Favorit' ? ic('heart') + '<span class="lbl">Favorit</span>' : c}${counts[c] ? '<span class="cnt"> · ' + counts[c] + '</span>' : ''}</button>`).join('');
     return `<div class="scr" id="homeScr"><div class="home-top"><div><h1 class="h1">Halo! Mau asah otak apa hari ini?</h1><p class="sub">${GAMES.length} game · ${totalStars()} ★ terkumpul</p></div>
       <label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari game…" aria-label="Cari game" value="${esc(query)}" autocomplete="off">${query ? '<button class="xbtn" data-clear aria-label="Hapus pencarian">×</button>' : ''}</label></div>
-      <div class="hero">${cont}${daily}</div><div class="chips" role="group" aria-label="Kategori">${chips}</div><div id="grid">${gridHTML()}</div></div>`;
+      <div class="hero">${cont}${daily}</div><div class="chips one" role="group" aria-label="Kategori">${chips}</div><div id="grid">${gridHTML()}</div></div>`;
   }
   function bindHome() {
     const q = $('#q'); if (!q) return;
@@ -383,21 +384,29 @@
   }
 
   // ---------- Game milikmu (dibuka di dalam Arena) ----------
+  const IOS_APP = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
   function openEmbed(id) {
     const g = gameById(id); S.last = { game: id, level: null }; S.played[id] = true; save();
-    screen = 'embed'; document.body.classList.add('nonav', 'nonav-wide'); renderNav();
-    $('#main').innerHTML = `<div class="embed"><div class="ebar"><button data-eback aria-label="Kembali ke Arena Logika">${ic('back')}Arena</button><span>${esc(g.name)}</span></div><div class="eload" id="eload">Memuat ${esc(g.name)}…</div><iframe id="eframe" title="${esc(g.name)}" src="${g.path}?arena=1" allow="fullscreen"></iframe></div>`;
+    screen = 'embed'; screenArg = id; document.body.classList.add('nonav', 'nonav-wide'); renderNav();
+    $('#main').innerHTML = `<div class="embed"><div class="eload" id="eload">Memuat ${esc(g.name)}…</div><iframe id="eframe" title="${esc(g.name)}" src="${g.path}?arena=1" allow="fullscreen"></iframe>${IOS_APP ? `<button class="efab" data-eback aria-label="Kembali ke Arena Logika"><img src="icon.svg" alt=""></button>` : ''}</div>`;
     const fr = $('#eframe');
     fr.addEventListener('load', () => {
       const l = $('#eload'); l && l.remove();
       try { const d = fr.contentDocument; ['click', 'touchend', 'pointerup', 'keydown'].forEach((t) => d.addEventListener(t, () => guard(true), { capture: true, passive: true })); } catch (e) {}
     });
   }
+  // Tombol kembali ditekan di beranda game -> pilihan kembali ke Arena / keluar / batal
+  async function embedExitAsk() {
+    if (dlgOpen() || screen !== 'embed') return;
+    const g = gameById(screenArg);
+    const v = await openDlg(`<h2 id="dlgTitle">Keluar dari ${esc(g ? g.name : 'game')}?</h2><p>Progres permainanmu sudah tersimpan.</p><div class="dlg-col"><button class="btn pri" data-v="arena" data-focus>${ic('home')}Kembali ke Arena</button><button class="btn" data-v="exit">${ic('back')}Keluar dari game</button><button class="btn" data-v="false">Batal keluar</button></div><p style="font-size:13px">Keluar dari game akan menutup Arena Logika.</p>`);
+    if (v === 'arena') go('home'); else if (v === 'exit') exitApp();
+  }
   window.addEventListener('message', (e) => {
     const fr = $('#eframe'); if (!fr || e.source !== fr.contentWindow) return;
-    if (e.data && e.data.type === 'arena-exit') go('home');
+    if (e.data && e.data.type === 'arena-exit') embedExitAsk();
   });
-  $('#main').addEventListener('click', (e) => { if (e.target.closest('[data-eback]')) go('home'); });
+  $('#main').addEventListener('click', (e) => { if (e.target.closest('[data-eback]')) embedExitAsk(); });
 
   // ---------- Progres ----------
   function achievements() {
@@ -444,7 +453,7 @@
     const pv = previewTheme && previewTheme !== S.theme ? byId(previewTheme) : null;
     const bar = pv ? `<div class="thbar"><span class="t"><b>${pv.name} dipilih</b><span>Pratinjau tampil di layar. Belum dipakai sampai kamu konfirmasi.</span></span><button class="btn ghost" data-thcancel>Batal</button><button class="btn inv" data-thok>Pakai tema</button></div>` : '';
     return `<div class="scr"><div class="between" style="flex-wrap:wrap"><div><h1 class="h1">Tema</h1><p class="sub">Berlaku untuk 5 game baru & menu Arena · ${unlocked} dari 30 terbuka</p></div>${mode}</div>
-      <div class="chips">${chips}</div><div class="thgrid">${cards}</div><p class="muted" style="margin:0;font-size:13px">Mode Gelap memakai pasangan gelap dari tema terang. Game milikmu (Shikaku, Slitherlink, KenKen, Sokoban, Masyu) tetap memakai tema pilihannya sendiri.</p>${bar}</div>`;
+      <div class="chips">${chips}</div><div class="thgrid">${cards}</div><p class="muted" style="margin:0;font-size:13px">Mode Gelap memakai pasangan gelap dari tema terang. Game milikmu (Shikaku, Slitherlink, KenKen, Sokoban, Masyu, Kandang Dua) tetap memakai tema pilihannya sendiri.</p>${bar}</div>`;
   }
   $('#main').addEventListener('click', (e) => {
     if (screen !== 'themes') return; let b;
@@ -467,7 +476,7 @@
     play: ['Permainan', 'pad', () => `${srow('Konfirmasi sebelum kirim', 'Jawaban dikunci setelah tekan tombol', sw('confirm', S.set.confirm))}${srow('Tampilkan timer', 'Sembunyikan untuk main santai', sw('timer', S.set.timer))}${srow('Tandai kesalahan otomatis', 'Light Up: lampu & angka yang bentrok langsung merah', sw('autoMark', S.set.autoMark))}`, () => `${S.set.confirm ? 'Konfirmasi kirim' : 'Tanpa konfirmasi'} · timer ${S.set.timer ? 'aktif' : 'mati'}`],
     sound: ['Suara & getar', 'sound', () => `${srow('Efek suara', '', sw('sound', S.set.sound))}${srow('Getar halus saat ketuk', 'Di perangkat yang mendukung', sw('vib', S.set.vib))}`, () => `Suara ${S.set.sound ? 'aktif' : 'mati'} · getar ${S.set.vib ? 'aktif' : 'mati'}`],
     access: ['Aksesibilitas', 'access', () => `${srow('Kurangi gerakan', 'Animasi & konfeti dimatikan', sw('motion', S.set.motion))}${srow('Mode ramah buta warna', 'Nomor di titik Flow & tanda di Lights Out', sw('colorblind', S.set.colorblind))}`, () => `Kurangi gerakan ${S.set.motion ? 'aktif' : 'mati'} · buta warna ${S.set.colorblind ? 'aktif' : 'mati'}`],
-    data: ['Data', 'data', () => `${srow('Cadangkan progres', 'Unduh file .json (termasuk 5 game milikmu)', '<button class="btn" data-export>Ekspor</button>')}${srow('Pulihkan progres', 'Dari file cadangan', '<button class="btn" data-import>Impor</button>')}${srow('Hapus progres Arena', 'Konfirmasi dua kali; game milikmu tidak ikut terhapus', '<button class="btn danger" data-reset>Reset</button>')}`, () => 'Ekspor · impor · reset']
+    data: ['Data', 'data', () => `${srow('Cadangkan progres', 'Unduh file .json (termasuk 6 game milikmu)', '<button class="btn" data-export>Ekspor</button>')}${srow('Pulihkan progres', 'Dari file cadangan', '<button class="btn" data-import>Impor</button>')}${srow('Hapus progres Arena', 'Konfirmasi dua kali; game milikmu tidak ikut terhapus', '<button class="btn danger" data-reset>Reset</button>')}`, () => 'Ekspor · impor · reset']
   };
   const narrow = () => innerWidth < 700;
   function settingsHTML() {
@@ -493,7 +502,7 @@
       const keep = { theme: 'kertas', mode: S.mode, set: S.set }; S = Object.assign(defaults(), keep); save(true); applyTheme(); render(); toast('Progres Arena sudah dihapus.');
     }
   });
-  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1'];
+  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1', 'kandangdua.v1'];
   function exportData() {
     const out = { app: 'arena-logika', v: 1, at: new Date().toISOString(), data: {} };
     [KEY, ...EXT_KEYS].forEach((k) => { const v = localStorage.getItem(k); if (v) out.data[k] = v; });
@@ -507,7 +516,7 @@
       const f = inp.files[0]; if (!f) return;
       try {
         const o = JSON.parse(await f.text()); if (!o || o.app !== 'arena-logika' || !o.data) throw 0;
-        if (!(await confirmDlg('Pulihkan progres?', 'Progres di perangkat ini akan diganti dengan isi file cadangan, termasuk 5 game milikmu.', 'Pulihkan'))) return;
+        if (!(await confirmDlg('Pulihkan progres?', 'Progres di perangkat ini akan diganti dengan isi file cadangan, termasuk 6 game milikmu.', 'Pulihkan'))) return;
         Object.entries(o.data).forEach(([k, v]) => { if (k === KEY || EXT_KEYS.includes(k)) localStorage.setItem(k, v); });
         S = migrate(JSON.parse(localStorage.getItem(KEY))); applyTheme(); render(); toast('Progres berhasil dipulihkan.');
       } catch (e) { toast('File ini bukan cadangan Arena Logika.'); }

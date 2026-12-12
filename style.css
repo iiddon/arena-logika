@@ -339,3 +339,14 @@ body.nonav .tabbar{display:none}
   .gtitle p{display:none}
   .status{padding:8px 12px;font-size:13px}
 }
+
+/* v3: chip satu baris, game milikmu tanpa bar atas */
+.chips.one{flex-shrink:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:2px}
+.chips.one::-webkit-scrollbar{display:none}
+.chips.one .chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.fav svg{width:17px;height:17px}
+@media (max-width:599px){.chips.one .cnt{display:none}.chip.fav .lbl{display:none}.chip.fav{padding:0 13px}.chips.one{gap:6px}}
+.embed{position:relative;padding-top:var(--sat)}
+.eload{inset:0}
+.efab{position:absolute;left:calc(12px + var(--sal));bottom:calc(12px + var(--sab));width:46px;height:46px;border-radius:14px;border:0;padding:5px;background:rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.85;z-index:3}
+.efab img{width:100%;height:100%;border-radius:9px;display:block}

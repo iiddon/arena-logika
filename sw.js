@@ -1,6 +1,6 @@
-const CACHE = 'arena-logika-v2';
+const CACHE = 'arena-logika-v3';
 const FILES = ['./', './index.html', './style.css', './app.js', './games.js', './themes.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
-  './img/shikaku.png', './img/slitherlink.png', './img/kenken.png', './img/sokoban.png', './img/masyu.png', './img/mine.png', './img/lightup.png', './img/lightsout.png', './img/2048.png', './img/flow.png'];
+  './img/shikaku.png', './img/slitherlink.png', './img/kenken.png', './img/sokoban.png', './img/masyu.png', './img/kandang-dua.png', './img/mine.png', './img/lightup.png', './img/lightsout.png', './img/2048.png', './img/flow.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('arena-logika-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
