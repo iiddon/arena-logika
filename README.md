@@ -6,9 +6,9 @@ Kumpulan game asah logika dalam satu aplikasi: https://iiddon.github.io/arena-lo
 
 - **Game milik iiddon** (dibuka langsung dari repo aslinya, jadi setiap perbaikan di sana otomatis ikut):
   Shikaku (`../shikaku/`), Slitherlink (`../slitherlink/`), KenKen (`../kenken/`), Sokoban (`../sokoban/`), Masyu (`../masyu/`), Kandang Dua (`../kandang-dua/`).
-- **Game baru** (ada di repo ini, `games.js`): Light Up, Lights Out.
+- **Game baru** (ada di repo ini, `games.js`): Lights Out. Light Up bawaan tetap dipakai untuk Tantangan Harian.
   Setiap level dibuat dari seed tetap, jadi papannya sama di semua perangkat.
-- **Flow Connect** (`../flow-connect/`), **2048** (`../game-2048/`), dan **Mine Logic** (`../mine-logic/`) kini punya repo sendiri dan dibuka di dalam Arena seperti game milikmu lainnya.
+- **Flow Connect** (`../flow-connect/`), **2048** (`../game-2048/`), **Mine Logic** (`../mine-logic/`), dan **Light Up** (`../light-up/`) kini punya repo sendiri dan dibuka di dalam Arena seperti game milikmu lainnya.
 - 30 tema (`themes.js`), Tantangan Harian Light Up 7×7, progres, pencapaian, ekspor/impor cadangan.
 
 ## Cara kerja game milik iiddon di dalam Arena
