@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 5, APP_DATE = '12 Des 2026';
+  const APP_VERSION = 6, APP_DATE = '13 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -38,11 +38,11 @@
     { id: 'sokoban', name: 'Sokoban', cat: 'Gerak', icon: 'img/sokoban.png', badge: 'Milikmu', path: '../sokoban/', info: ext('sokoban-iiddon', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} level selesai` }; }) },
     { id: 'masyu', name: 'Masyu', cat: 'Grid', icon: 'img/masyu.png', badge: 'Milikmu', path: '../masyu/', info: ext('masyu.v1', (d) => { const n = Object.keys(d.prog || {}).length; return { n, text: `${n} puzzle selesai` }; }) },
     { id: 'kandang-dua', name: 'Kandang Dua', cat: 'Grid', icon: 'img/kandang-dua.png', badge: 'Milikmu', path: '../kandang-dua/', info: ext('kandangdua.v1', (d) => { const n = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.solved) || 0), 0); return { n, text: `${n} level selesai` }; }) },
+    { id: 'flow', name: 'Flow Connect', cat: 'Coding', icon: 'img/flow.png', badge: 'Milikmu', path: '../flow-connect/', info: ext('flowconnect.v1', (d) => { const n = Object.keys(d.prog || {}).length, s = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.stars) || 0), 0); return { n, text: `${n} papan · ${s} ★` }; }) },
     { id: 'mine', name: 'Mine Logic', cat: 'Grid', icon: 'img/mine.png', badge: 'Baru', native: true },
     { id: 'lightup', name: 'Light Up', cat: 'Grid', icon: 'img/lightup.png', badge: 'Baru', native: true },
     { id: 'lightsout', name: 'Lights Out', cat: 'Gerak', icon: 'img/lightsout.png', badge: 'Baru', native: true },
-    { id: '2048', name: '2048', cat: 'Gerak', icon: 'img/2048.png', badge: 'Baru', native: true },
-    { id: 'flow', name: 'Flow Connect', cat: 'Coding', icon: 'img/flow.png', badge: 'Baru', native: true }
+    { id: '2048', name: '2048', cat: 'Gerak', icon: 'img/2048.png', badge: 'Baru', native: true }
   ];
   const gameById = (id) => GAMES.find((g) => g.id === id);
   const levelCount = (id) => G[id].tiers.reduce((a, t) => a + t.count, 0);
@@ -66,7 +66,9 @@
   // ---------- Bintang & progres ----------
   function gameStars(id) { if (id === '2048') return S.best2048 >= 2048 ? 3 : S.best2048 >= 1024 ? 2 : S.best2048 >= 512 ? 1 : 0; return Object.values(S.prog[id] || {}).reduce((a, p) => a + (p.stars || 0), 0); }
   function gameMax(id) { return id === '2048' ? 3 : levelCount(id) * 3; }
-  function totalStars() { let t = 0; for (const g of GAMES) if (g.native) t += gameStars(g.id); return t + Object.keys(S.daily.done).length * 5; }
+  // Bintang Flow Connect kini disimpan di aplikasinya sendiri; ambil yang terbesar supaya tema terbuka tetap terbuka
+  function flowStars() { const a = gameStars('flow'); const b = ext('flowconnect.v1', (d) => Object.values(d.prog || {}).reduce((x, p) => x + ((p && p.stars) || 0), 0))() || 0; return Math.max(a, b); }
+  function totalStars() { let t = 0; for (const g of GAMES) if (g.native) t += gameStars(g.id); return t + flowStars() + Object.keys(S.daily.done).length * 5; }
   function gameInfo(g) {
     if (g.soon) return { n: 0, text: 'Sedang dibuat', pct: 0 };
     if (g.native) { const s = gameStars(g.id), m = gameMax(g.id); return { n: s, text: g.id === '2048' ? (S.best2048 ? `Ubin terbaik ${S.best2048}` : 'Belum main') : `${s}/${m}`, star: g.id !== '2048', pct: Math.round(s / m * 100) }; }
@@ -627,7 +629,7 @@
       const keep = { theme: 'kertas', mode: S.mode, set: S.set }; S = Object.assign(defaults(), keep); save(true); applyTheme(); render(); toast('Progres Arena sudah dihapus.');
     }
   });
-  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1', 'kandangdua.v1'];
+  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1', 'kandangdua.v1', 'flowconnect.v1'];
   function exportData() {
     const out = { app: 'arena-logika', v: 1, at: new Date().toISOString(), data: {} };
     [KEY, ...EXT_KEYS].forEach((k) => { const v = localStorage.getItem(k); if (v) out.data[k] = v; });
