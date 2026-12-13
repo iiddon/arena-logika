@@ -1,7 +1,7 @@
 /* Arena Logika — kerangka aplikasi */
 (function () {
   'use strict';
-  const APP_VERSION = 7, APP_DATE = '13 Des 2026';
+  const APP_VERSION = 8, APP_DATE = '13 Des 2026';
   const KEY = 'arena-logika';
   const { THEMES, GROUPS, ornament, byId } = window.ARENA_THEMES;
   const G = window.ARENA_GAMES;
@@ -40,7 +40,7 @@
     { id: 'kandang-dua', name: 'Kandang Dua', cat: 'Grid', icon: 'img/kandang-dua.png', badge: 'Milikmu', path: '../kandang-dua/', info: ext('kandangdua.v1', (d) => { const n = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.solved) || 0), 0); return { n, text: `${n} level selesai` }; }) },
     { id: 'flow', name: 'Flow Connect', cat: 'Coding', icon: 'img/flow.png', badge: 'Milikmu', path: '../flow-connect/', info: ext('flowconnect.v1', (d) => { const n = Object.keys(d.prog || {}).length, s = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.stars) || 0), 0); return { n, text: `${n} papan · ${s} ★` }; }) },
     { id: '2048', name: '2048', cat: 'Gerak', icon: 'img/2048.png', badge: 'Milikmu', path: '../game-2048/', info: ext('game2048.v1', (d) => { const t = Math.max(0, ...Object.values(d.best || {}).map((b) => (b && b.tile) || 0)); const n = d.played || 0; return { n, text: t ? `Ubin terbaik ${t}` : n ? `${n} permainan` : 'Belum main' }; }) },
-    { id: 'mine', name: 'Mine Logic', cat: 'Grid', icon: 'img/mine.png', badge: 'Baru', native: true },
+    { id: 'mine', name: 'Mine Logic', cat: 'Grid', icon: 'img/mine.png', badge: 'Milikmu', path: '../mine-logic/', info: ext('minelogic.v1', (d) => { const n = Object.keys(d.prog || {}).length, s = Object.values(d.prog || {}).reduce((a, p) => a + ((p && p.stars) || 0), 0); return { n, text: `${n} papan · ${s} ★` }; }) },
     { id: 'lightup', name: 'Light Up', cat: 'Grid', icon: 'img/lightup.png', badge: 'Baru', native: true },
     { id: 'lightsout', name: 'Lights Out', cat: 'Gerak', icon: 'img/lightsout.png', badge: 'Baru', native: true }
   ];
@@ -70,7 +70,9 @@
   function flowStars() { const a = gameStars('flow'); const b = ext('flowconnect.v1', (d) => Object.values(d.prog || {}).reduce((x, p) => x + ((p && p.stars) || 0), 0))() || 0; return Math.max(a, b); }
   // Bintang 2048 kini dari aplikasinya sendiri: ubin terbesar 4×4 (★ 512, ★★ 1024, ★★★ 2048)
   function g2048Stars() { const a = gameStars('2048'); const t = ext('game2048.v1', (d) => (d.best && d.best[4] && d.best[4].tile) || 0)() || 0; return Math.max(a, t >= 2048 ? 3 : t >= 1024 ? 2 : t >= 512 ? 1 : 0); }
-  function totalStars() { let t = 0; for (const g of GAMES) if (g.native) t += gameStars(g.id); return t + flowStars() + g2048Stars() + Object.keys(S.daily.done).length * 5; }
+  // Bintang Mine Logic kini dari aplikasinya sendiri
+  function mineStars() { const a = gameStars('mine'); const b = ext('minelogic.v1', (d) => Object.values(d.prog || {}).reduce((x, p) => x + ((p && p.stars) || 0), 0))() || 0; return Math.max(a, b); }
+  function totalStars() { let t = 0; for (const g of GAMES) if (g.native) t += gameStars(g.id); return t + flowStars() + g2048Stars() + mineStars() + Object.keys(S.daily.done).length * 5; }
   function gameInfo(g) {
     if (g.soon) return { n: 0, text: 'Sedang dibuat', pct: 0 };
     if (g.native) { const s = gameStars(g.id), m = gameMax(g.id); return { n: s, text: g.id === '2048' ? (S.best2048 ? `Ubin terbaik ${S.best2048}` : 'Belum main') : `${s}/${m}`, star: g.id !== '2048', pct: Math.round(s / m * 100) }; }
@@ -631,7 +633,7 @@
       const keep = { theme: 'kertas', mode: S.mode, set: S.set }; S = Object.assign(defaults(), keep); save(true); applyTheme(); render(); toast('Progres Arena sudah dihapus.');
     }
   });
-  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1', 'kandangdua.v1', 'flowconnect.v1', 'game2048.v1'];
+  const EXT_KEYS = ['shikaku-v1', 'slitherlink.v1', 'kenken-iiddon', 'sokoban-iiddon', 'masyu.v1', 'kandangdua.v1', 'flowconnect.v1', 'game2048.v1', 'minelogic.v1'];
   function exportData() {
     const out = { app: 'arena-logika', v: 1, at: new Date().toISOString(), data: {} };
     [KEY, ...EXT_KEYS].forEach((k) => { const v = localStorage.getItem(k); if (v) out.data[k] = v; });
